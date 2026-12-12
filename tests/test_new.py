@@ -112,3 +112,17 @@ def test_set_new_list_integer_path_with_creator():
     assert isinstance(d['a'], list)
     assert len(d['a']) == 3
     assert d['a'][2] == 3
+
+
+def test_new_multi_character_separator():
+    result = {}
+    dpath.new(result, 'appleabkey', 1, separator='ab')
+    assert result == {'apple': {'key': 1}}
+
+    result = {}
+    dpath.new(result, '::::a::b', 1, separator='::')
+    assert result == {'a': {'b': 1}}
+
+    result = {}
+    dpath.new(result, ':::name::key', 1, separator='::')
+    assert result == {':name': {'key': 1}}

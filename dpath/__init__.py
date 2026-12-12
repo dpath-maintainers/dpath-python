@@ -46,7 +46,11 @@ def _split_path(path: Path, separator: Optional[str] = "/") -> Union[List[PathSe
     if not segments.leaf(path):
         split_segments = path
     else:
-        split_segments = path.lstrip(separator).split(separator)
+        # Remove whole separators only. str.lstrip() would treat a separator of
+        # more than one character as a set of characters.
+        while separator and path.startswith(separator):
+            path = path[len(separator):]
+        split_segments = path.split(separator)
 
     return split_segments
 
