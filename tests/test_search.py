@@ -243,3 +243,14 @@ def test_search_negative_index():
     res = dpath.search(d, 'a/b/-1')
 
     assert res == dpath.search(d, "a/b/2")
+
+
+def test_search_top_level_list():
+    data = [{"item": {"arg": "value"}}, {"item": {"arg": "other"}}]
+
+    assert dpath.search(data, "0/item/arg") == {0: {"item": {"arg": "value"}}}
+    assert dpath.search(data, "*/item/arg") == {
+        0: {"item": {"arg": "value"}},
+        1: {"item": {"arg": "other"}},
+    }
+    assert dpath.search(data, "-1/item/arg") == {1: {"item": {"arg": "other"}}}

@@ -28,7 +28,7 @@ from typing import Union, List, Any, Callable, Optional
 
 from dpath import segments, options
 from dpath.exceptions import InvalidKeyName, PathNotFound
-from dpath.types import MergeType, PathSegment, Creator, Filter, Glob, Path, Hints
+from dpath.types import MergeType, PathSegment, Creator, Filter, Glob, ListIndex, Path, Hints
 
 _DEFAULT_SENTINEL = object()
 
@@ -243,7 +243,12 @@ def search(obj: MutableMapping, glob: Glob, yielded=False, separator="/", afilte
             (path, found) = pair
 
             if keeper(path, found):
-                segments.set(result, path, found, hints=segments.types(obj, path))
+                hints = segments.types(obj, path)
+                # The result is always a dict, so an index into a top-level list becomes a plain
+                # int key (ListIndex is not hashable).
+                if path and isinstance(path[0], ListIndex):
+                    path = (int(path[0]), *path[1:])
+                segments.set(result, path, found, hints=hints)
 
         return segments.fold(obj, f, {})
 
