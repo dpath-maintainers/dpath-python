@@ -54,6 +54,17 @@ def leafy(thing):
         return False
 
 
+def _is_sequence_index(segment):
+    """
+    Return True if segment is a string that should be treated as a
+    sequence index, including negative indices such as '-1' (which
+    get/search/set/delete already support via glob matching).
+    """
+    if not isinstance(segment, str):
+        return False
+    return segment.isdecimal() or (segment.startswith("-") and segment[1:].isdecimal())
+
+
 def walk(obj, location=()):
     """
     Yield all valid (segments, value) pairs (from a breadth-first
@@ -92,7 +103,7 @@ def get(obj, segments: Path):
         if leaf(current):
             raise PathNotFound(f"Path: {segments}[{i}]")
 
-        if isinstance(current, Sequence) and isinstance(segment, str) and segment.isdecimal():
+        if isinstance(current, Sequence) and _is_sequence_index(segment):
             segment = int(segment)
 
         current = current[segment]
@@ -342,7 +353,7 @@ def set(
     for (i, segment) in enumerate(segments[:-1]):
 
         # If segment is non-int but supposed to be a sequence index
-        if isinstance(segment, str) and isinstance(current, Sequence) and segment.isdecimal():
+        if isinstance(current, Sequence) and _is_sequence_index(segment):
             segment = int(segment)
 
         try:
@@ -364,7 +375,7 @@ def set(
     last_segment = segments[-1]
 
     # Resolve ambiguity of last segment
-    if isinstance(last_segment, str) and isinstance(current, Sequence) and last_segment.isdecimal():
+    if isinstance(current, Sequence) and _is_sequence_index(last_segment):
         last_segment = int(last_segment)
 
     if isinstance(last_segment, int):
