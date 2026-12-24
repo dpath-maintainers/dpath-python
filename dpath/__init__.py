@@ -226,10 +226,7 @@ def search(obj: MutableMapping, glob: Glob, yielded=False, separator="/", afilte
         if not dirs and not segments.leaf(found):
             return False
 
-        matched = segments.match(path, split_glob)
-        selected = afilter and afilter(found)
-
-        return (matched and not afilter) or (matched and selected)
+        return segments.match(path, split_glob) and (not afilter or afilter(found))
 
     if yielded:
         def yielder():
