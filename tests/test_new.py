@@ -112,3 +112,21 @@ def test_set_new_list_integer_path_with_creator():
     assert isinstance(d['a'], list)
     assert len(d['a']) == 3
     assert d['a'][2] == 3
+
+
+def test_set_new_negative_list_index():
+    # Negative indices are supported by get/search/set/delete, so a
+    # string path passed to new() must resolve them the same way
+    # instead of raising "list indices must be integers".
+    d = {"a": [10, 20, 30]}
+    dpath.new(d, "a/-1", 99)
+    assert d == {"a": [10, 20, 99]}
+
+    d = {"a": [[1, 2], [3, 4]]}
+    dpath.new(d, "a/-1/-2", 99)
+    assert d == {"a": [[1, 2], [99, 4]]}
+
+    # A '-1' key in a dict is still a plain string key.
+    d = {"a": {"-1": 1}}
+    dpath.new(d, "a/-1", 99)
+    assert d == {"a": {"-1": 99}}
