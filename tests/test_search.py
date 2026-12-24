@@ -1,6 +1,17 @@
 import dpath
 
 
+def test_filter_only_runs_on_matching_paths():
+    data = {"category": "fruit", "price": 2}
+
+    def expensive(value):
+        return value > 1
+
+    assert dpath.values(data, "price", afilter=expensive) == [2]
+    assert dpath.search(data, "price", afilter=expensive) == {"price": 2}
+    assert list(dpath.search(data, "price", yielded=True, afilter=expensive)) == [("price", 2)]
+
+
 def test_search_paths_with_separator():
     dict = {
         "a": {
