@@ -138,6 +138,24 @@ don't care about the paths they were found at:
     >>> dpath.values(x, '/a/b/d/*')
     ['red', 'buggy', 'bumpers']
 
+What if the key itself contains square brackets? In a glob, ``[mm]``
+matches a single ``m``. Use Python's ``glob.escape`` on the key to match
+the brackets literally.
+
+.. code-block:: pycon
+
+    >>> import glob
+    >>> import dpath
+    >>> readings = {'Position': {'Position x [mm]': 3, 'Position x m': 4}}
+    >>> key = 'Position x [mm]'
+    >>> dpath.search(readings, 'Position/' + key)
+    {'Position': {'Position x m': 4}}
+    >>> dpath.search(readings, 'Position/' + glob.escape(key))
+    {'Position': {'Position x [mm]': 3}}
+
+The path ends at the key because its value is a number. A trailing
+``/*`` would search one level deeper.
+
 Example: Setting existing keys
 ==============================
 
