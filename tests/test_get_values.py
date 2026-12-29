@@ -22,6 +22,16 @@ def test_util_get_root():
     assert ret == x
 
 
+def test_get_root_with_custom_separator():
+    data = {'nested': {'name': 'value'}}
+    assert dpath.get(data, '.', separator='.') is data
+
+
+def test_get_literal_slash_with_custom_separator():
+    data = {'/': 'value'}
+    assert dpath.get(data, '/', separator='.') == 'value'
+
+
 def test_get_explicit_single():
     ehash = {
         "a": {
