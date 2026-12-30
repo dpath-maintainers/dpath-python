@@ -130,3 +130,13 @@ def test_set_new_negative_list_index():
     d = {"a": {"-1": 1}}
     dpath.new(d, "a/-1", 99)
     assert d == {"a": {"-1": 99}}
+
+    # A negative index never creates an item: on an empty or too-short
+    # list it raises IndexError, same as the list form ["a", -1].
+    for d, path in (({"a": []}, "a/-1"), ({"a": [1]}, "a/-2")):
+        try:
+            dpath.new(d, path, 99)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("expected IndexError for %r" % (path,))
